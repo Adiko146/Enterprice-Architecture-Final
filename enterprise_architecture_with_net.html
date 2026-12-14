@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Enterprise Architecture with .NET — Тренажер (167 вопросов)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Плавная прокрутка и кастомный скроллбар для сетки навигации */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+    /* Скрытие полосы прокрутки для горизонтальных фильтров на мобильных */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+
+  <!-- Верхняя панель навигации и статистики -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-sm shrink-0">
+          .NET
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xs sm:text-base font-bold leading-tight truncate">Enterprise Architecture with .NET</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Тренажер • 167 вопросов</p>
+        </div>
+      </div>
+
+      <!-- Живая статистика сессии -->
+      <div class="flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm shrink-0">
+        <div class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center gap-1.5">
+          <span class="text-slate-500 dark:text-slate-400 hidden xs:inline">Счёт:</span>
+          <span id="stat-score" class="font-bold text-emerald-600 dark:text-emerald-400">0</span>
+          <span class="text-slate-400">/</span>
+          <span id="stat-answered" class="font-semibold">0</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hidden md:flex items-center gap-1.5">
+          <span class="text-slate-500 dark:text-slate-400">Точность:</span>
+          <span id="stat-accuracy" class="font-bold text-indigo-600 dark:text-indigo-400">0%</span>
+        </div>
+        <button id="btn-browse-mode" class="px-2.5 sm:px-3 py-1.5 rounded-xl font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 border border-indigo-200/70 dark:border-indigo-800/70 transition touch-manipulation">
+          <span class="sm:hidden">Поиск</span>
+          <span class="hidden sm:inline">База и поиск</span>
+        </button>
+        <button id="btn-theme" title="Переключить тему" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition touch-manipulation">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Панель фильтров и настроек режима -->
+  <section class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+      <!-- Выбор раздела / фильтра с горизонтальной прокруткой на телефонах -->
+      <div id="mode-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5 -mx-3 px-3 sm:mx-0 sm:px-0">
+        <button data-mode="all" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Все (167)</button>
+        <button data-mode="c1" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Course 1 (1–51)</button>
+        <button data-mode="c2" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Course 2 (52–107)</button>
+        <button data-mode="c3" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Course 3 (108–163)</button>
+        <button data-mode="coursera" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Coursera (4)</button>
+        <button data-mode="mistakes" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shrink-0 touch-manipulation">
+          <span>Ошибки</span>
+          <span id="badge-mistakes" class="px-1.5 py-0.5 text-[11px] rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold">0</span>
+        </button>
+        <button data-mode="bookmarks" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shrink-0 touch-manipulation">
+          <span>Избранное</span>
+          <span id="badge-bookmarks" class="px-1.5 py-0.5 text-[11px] rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- Переключатели поведения с горизонтальной прокруткой на узких экранах -->
+      <div class="flex items-center gap-2 text-xs overflow-x-auto no-scrollbar whitespace-nowrap -mx-3 px-3 sm:mx-0 sm:px-0">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition shrink-0 touch-manipulation">
+          <input id="opt-shuffle-q" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
+          <span>Перемешать вопросы</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition shrink-0 touch-manipulation">
+          <input id="opt-shuffle-a" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
+          <span>Перемешать варианты</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition shrink-0 touch-manipulation">
+          <input id="opt-instant" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+          <span>Сразу ответ</span>
+        </label>
+        <button id="btn-reset" class="px-2.5 py-1.5 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 font-medium transition shrink-0 touch-manipulation">
+          Сброс
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Основной контент: режим тренажера -->
+  <main id="quiz-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+    
+    <!-- Левая колонка: карточка текущего вопроса -->
+    <div class="lg:col-span-8 flex flex-col gap-3 sm:gap-4">
+      <!-- Прогресс-бар -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2 gap-2">
+          <span id="course-label" class="font-medium text-indigo-600 dark:text-indigo-400 truncate">Course 1</span>
+          <span id="progress-text" class="font-semibold shrink-0">Вопрос 1 из 167</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300 rounded-full" style="width: 1%"></div>
+        </div>
+      </div>
+
+      <!-- Пустое состояние (если нет ошибок или закладок) -->
+      <div id="empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-8 sm:p-10 border border-slate-200 dark:border-slate-800 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400 mb-3 text-xl">
+          ✓
+        </div>
+        <h2 id="empty-title" class="text-lg font-bold mb-1">Список пуст</h2>
+        <p id="empty-desc" class="text-sm text-slate-500 dark:text-slate-400 mb-4">В этой категории пока нет вопросов.</p>
+        <button id="btn-back-all" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition touch-manipulation">
+          Вернуться ко всем вопросам
+        </button>
+      </div>
+
+      <!-- Карточка вопроса -->
+      <div id="question-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4 sm:gap-5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="q-number-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+              #1
+            </span>
+            <span id="q-coursera-badge" class="hidden px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-semibold">
+              Coursera Quiz
+            </span>
+            <span id="q-status-pill" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold"></span>
+          </div>
+          <button id="btn-bookmark" title="Добавить в избранное / сложные" class="p-2.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-slate-400 hover:text-amber-500 transition flex items-center gap-1.5 text-xs font-medium touch-manipulation">
+            <svg id="bookmark-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            <span id="bookmark-text" class="hidden sm:inline">В избранное</span>
+          </button>
+        </div>
+
+        <h2 id="q-text" class="text-[15px] sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-slate-100">
+          Загрузка вопроса...
+        </h2>
+
+        <!-- Варианты ответов -->
+        <div id="options-container" class="flex flex-col gap-2.5 sm:gap-3"></div>
+
+        <!-- Подсказка горячих клавиш и десктопные кнопки навигации -->
+        <div class="hidden sm:flex pt-3 border-t border-slate-100 dark:border-slate-800 flex-wrap items-center justify-between gap-3">
+          <div class="text-[11px] text-slate-400">
+            Клавиши: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">1–4</kbd> или <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">A–D</kbd> — ответ, <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">Enter</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">→</kbd> — далее
+          </div>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btn-prev" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition disabled:opacity-40">
+              ← Назад
+            </button>
+            <button id="btn-finish-exam" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm">
+              Завершить экзамен
+            </button>
+            <button id="btn-next" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm">
+              Следующий →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Баннер результатов экзамена (для режима без мгновенной проверки) -->
+      <div id="exam-summary-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-emerald-500/40 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">Экзамен завершён!</h3>
+            <p id="exam-summary-text" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+          </div>
+          <button id="btn-review-exam" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition touch-manipulation">
+            Просмотреть разбор
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Правая колонка: карта всех вопросов (десктоп и планшеты) -->
+    <aside class="hidden lg:block lg:col-span-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm sticky top-20">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold">Навигатор вопросов</h3>
+          <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></i>Верно</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i>Ошибка</span>
+          </div>
+        </div>
+        <div id="navigator-grid" class="grid grid-cols-7 gap-1.5 max-h-[62vh] overflow-y-auto pr-1"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Фиксированная нижняя панель управления для мобильных телефонов -->
+  <nav id="mobile-bottom-bar" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2 shadow-lg">
+    <button id="btn-prev-mobile" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 active:bg-slate-100 dark:active:bg-slate-800 text-sm font-medium transition disabled:opacity-40 touch-manipulation">
+      ← Назад
+    </button>
+
+    <button id="btn-open-grid-mobile" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-slate-200 dark:active:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition touch-manipulation">
+      <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+      <span id="mobile-grid-label">1 / 167</span>
+    </button>
+
+    <button id="btn-finish-exam-mobile" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm touch-manipulation">
+      Сдать
+    </button>
+
+    <button id="btn-next-mobile" class="px-4 py-2.5 rounded-xl bg-indigo-600 active:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm touch-manipulation">
+      Далее →
+    </button>
+  </nav>
+
+  <!-- Мобильная шторка навигатора вопросов -->
+  <div id="mobile-grid-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end lg:hidden">
+    <div class="bg-white dark:bg-slate-900 w-full rounded-t-3xl p-4 pb-6 border-t border-slate-200 dark:border-slate-800 shadow-2xl max-h-[82vh] flex flex-col">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-3"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-bold">Навигатор вопросов</h3>
+          <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></i>Верно</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></i>Ошибка</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></i>Избранное</span>
+          </div>
+        </div>
+        <button id="btn-close-grid-mobile" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white touch-manipulation">
+          ✕
+        </button>
+      </div>
+      <div id="navigator-grid-mobile" class="grid grid-cols-6 sm:grid-cols-10 gap-2 overflow-y-auto py-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Режим просмотра всей базы и поиска -->
+  <section id="browse-view" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-3 sm:gap-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
+      <div class="relative flex-1">
+        <input id="search-input" type="text" placeholder="Поиск по вопросу, терминам (CQRS, BPMN, Forward...) или №..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-950 text-sm outline-none transition" />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="browse-course-filter" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+          <option value="all">Все (167)</option>
+          <option value="1">Course 1 (1–51)</option>
+          <option value="2">Course 2 (52–107)</option>
+          <option value="3">Course 3 (108–163)</option>
+          <option value="coursera">Coursera (4)</option>
+        </select>
+        <button id="btn-back-quiz" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition whitespace-nowrap touch-manipulation">
+          ← В тренажер
+        </button>
+      </div>
+    </div>
+
+    <div id="browse-count" class="text-xs text-slate-500 dark:text-slate-400 px-1">Показано: 167 вопросов</div>
+    <div id="browse-list" class="flex flex-col gap-3"></div>
+  </section>
+
+  <!-- Модальное окно подтверждения сброса (вместо confirm/alert) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl">
+      <h3 class="text-base font-bold mb-2">Сбросить весь прогресс?</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Будут очищены ваши ответы, статистика точности и список ошибок. Избранные вопросы останутся.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium transition touch-manipulation">Отмена</button>
+        <button id="btn-confirm-reset" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition touch-manipulation">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Названия курсов по диапазонам вопросов
+    const COURSES = {
+      1: "Course 1: Foundations of Enterprise Architecture & Business Alignment",
+      2: "Course 2: Architectural Patterns and Data Management in Modern Systems",
+      3: "Course 3: Building Scalable Enterprise Application with .NET Apps"
+    };
+
+    // Полная база из 167 вопросов (163 из итогового банка + 4 из проверочных тестов Coursera)
+    const QUESTIONS = [
+      { id: 1, c: 1, q: "Which term describes the growing cost of changing an information system caused by shortcuts and poor design decisions taken earlier?", o: ["Load balancing", "Technical debt", "Data normalization", "Feature creep"], a: 1 },
+      { id: 2, c: 1, q: "Which of the following is a typical symptom of a poorly structured information system?", o: ["Strong coupling between applications, so that any change has unpredictable side effects", "A high percentage of code covered by automated tests", "A clear separation of responsibilities between modules", "Fully documented and versioned API contracts"], a: 0 },
+      { id: 3, c: 1, q: "What does a \"spaghetti\" information system architecture usually refer to?", o: ["A set of services exchanging messages through standard contracts", "A strictly layered architecture with one-way dependencies", "A tangled web of ad-hoc point-to-point connections between applications", "A single relational database shared through stored procedures only"], a: 2 },
+      { id: 4, c: 1, q: "Why do point-to-point integrations become unmanageable as the number of applications grows?", o: ["Point-to-point integrations cannot transfer data over HTTP", "The number of connections decreases as applications are added", "The number of possible connections grows roughly with the square of the number of applications", "Each new application removes the need for existing interfaces"], a: 2 },
+      { id: 5, c: 1, q: "What is vendor lock-in?", o: ["A technique for locking database rows during a transaction", "A dependency on a supplier's proprietary formats or products that makes switching very costly", "A security mechanism that locks user accounts after failed logins", "A contract clause guaranteeing a fixed software price"], a: 1 },
+      { id: 6, c: 1, q: "According to the enterprise architecture approach studied in the course, a major root cause of information system problems is:", o: ["The lack of alignment between the structure of the IT system and the business it supports", "Insufficient processor power on application servers", "Using more than one programming language", "Writing too many unit tests"], a: 0 },
+      { id: 7, c: 1, q: "Which industrial principle allows parts made by different manufacturers to be assembled together because they follow common specifications?", o: ["Standardization", "Craftsmanship", "Planned obsolescence", "Vertical integration"], a: 0 },
+      { id: 8, c: 1, q: "In software, what is the equivalent of a standardized physical connector such as an electrical plug?", o: ["A hard-coded database connection string", "A standard, documented interface contract (API and data format)", "A proprietary binary protocol", "A shared global variable"], a: 1 },
+      { id: 9, c: 1, q: "What does the principle of separation of concerns mean?", o: ["Developers and business experts must never communicate", "Business logic must be written in the user interface", "Each component is responsible for one clearly defined concern or responsibility", "All concerns of the system are handled in a single module for simplicity"], a: 2 },
+      { id: 10, c: 1, q: "What is the main benefit of a modular information system?", o: ["All modules must always be deployed together", "Modules can be replaced or evolved independently without rewriting the whole system", "It removes the need for interface contracts", "It guarantees that no bugs can appear"], a: 1 },
+      { id: 11, c: 1, q: "Interoperability is best defined as:", o: ["The obligation to buy all software from one vendor", "The ability of a program to run on only one operating system", "The ability of systems to exchange and use information thanks to shared standards", "The duplication of data in every application"], a: 2 },
+      { id: 12, c: 1, q: "Industrializing software development primarily aims to:", o: ["Eliminate the need for architecture", "Replace one-off craftsmanship with reusable, interchangeable standard components", "Increase the amount of custom code written for each project", "Make every application depend on all the others"], a: 1 },
+      { id: 13, c: 1, q: "The four-layer map of an information system used in the course (based on the CIGREF approach) consists of which layers?", o: ["Strategy, budget, staff, suppliers", "Business processes, business functions, software, hardware/infrastructure", "Presentation, business logic, data access, database", "Model, view, controller, router"], a: 1 },
+      { id: 14, c: 1, q: "In a well-aligned information system, the structure of the software layer should mirror:", o: ["The folder structure of the source code repository", "The organizational chart of the IT department only", "The physical network topology", "The business functions (capabilities) layer"], a: 3 },
+      { id: 15, c: 1, q: "Conway's law states that:", o: ["Adding people to a late project makes it later", "Any program can be reduced to sequence, selection and iteration", "The number of transistors on a chip doubles every two years", "Organizations design systems that mirror their own communication structure"], a: 3 },
+      { id: 16, c: 1, q: "What is a business capability (business function)?", o: ["A specific software product installed on a server", "What the organization does, e.g. \"manage customer contracts\", independent of who does it and with which software", "A user interface screen", "The CPU and memory capacity of the infrastructure"], a: 1 },
+      { id: 17, c: 1, q: "Why is it recommended to map business functions independently of the existing software?", o: ["Because business functions are defined by the hardware", "Because business functions are relatively stable while software changes, so they provide a target for alignment", "Because mapping is only needed for the infrastructure layer", "Because software never changes"], a: 1 },
+      { id: 18, c: 1, q: "Business/IT alignment means that:", o: ["IT systems are structured and evolve in a way that directly supports business goals and processes", "The IT department reports to the finance department", "All business staff must learn to program", "IT budgets are equal to business budgets"], a: 0 },
+      { id: 19, c: 1, q: "Which statement about technical debt is correct?", o: ["Technical debt disappears automatically after a release", "Technical debt has no impact on development speed", "Like financial debt, it accumulates \"interest\": the longer it remains, the more expensive future changes become", "Technical debt only concerns hardware"], a: 2 },
+      { id: 20, c: 1, q: "Intentional (deliberate) technical debt is:", o: ["A conscious shortcut taken, for example to meet a deadline, with a plan to repay it later", "A bug introduced by accident", "Debt caused only by external libraries", "The cost of buying new servers"], a: 0 },
+      { id: 21, c: 1, q: "Why must time be taken into account when designing business data?", o: ["Business data change over time, and it is often necessary to know the value of data at a given date", "Because data never change once created", "Because time zones do not exist in business applications", "Because databases cannot store dates"], a: 0 },
+      { id: 22, c: 1, q: "Which practice is most effective to keep technical debt under control?", o: ["Adding features as fast as possible without reviews", "Continuous, regular refactoring as part of everyday development", "Rewriting the entire system from scratch every year", "Ignoring debt until the system stops working"], a: 1 },
+      { id: 23, c: 1, q: "In semantic versioning (MAJOR.MINOR.PATCH), incrementing the MAJOR number signals:", o: ["A backward-compatible new feature", "A breaking change in the public contract", "A change of documentation only", "A backward-compatible bug fix"], a: 1 },
+      { id: 24, c: 1, q: "Backward compatibility of an API means that:", o: ["The new version works only with new clients", "The API can only be called from legacy systems", "Old versions of the API are deleted immediately", "Clients written for an older version keep working with the new version"], a: 3 },
+      { id: 25, c: 1, q: "Keeping all past states (history) of a business entity primarily makes it possible to:", o: ["Prevent any further modification of the entity", "Reduce the size of the database", "Avoid the need for identifiers", "Audit changes and answer \"what was the value at date X?\""], a: 3 },
+      { id: 26, c: 1, q: "In the \"perfect\" (target) information system described in the course, applications are best described as:", o: ["Standard, interchangeable modules connected through normalized interfaces", "Independent silos that never exchange data", "One large monolith containing all business functions", "Spreadsheets maintained manually by each department"], a: 0 },
+      { id: 27, c: 1, q: "What does the principle of a \"single source of truth\" for master data mean?", o: ["All data of the company is stored in one spreadsheet", "Each business entity's reference data is managed by one authoritative referential", "Every application keeps its own independent copy as the master", "Only the CEO can modify data"], a: 1 },
+      { id: 28, c: 1, q: "Which responsibilities does the ideal information system externalize from business applications into dedicated components?", o: ["Compilers and operating systems", "Master data, business rules, business processes and authorization", "Keyboard and mouse drivers", "Fonts, colors and page layouts"], a: 1 },
+      { id: 29, c: 1, q: "What is the purpose of a data referential service?", o: ["To compile application code", "To be the central, authoritative manager of a business entity's data shared by all applications", "To store temporary user interface state", "To replace all business applications"], a: 1 },
+      { id: 30, c: 1, q: "Why is the \"utopic\" perfect IT system still useful even if it can never be fully reached?", o: ["It provides a target vision that guides incremental improvements of the real system", "It proves that architecture is unnecessary", "It describes the current state of every company", "It must be implemented in one single big-bang project"], a: 0 },
+      { id: 31, c: 1, q: "The Single Responsibility Principle (SRP) states that a class or module should:", o: ["Be written by only one developer", "Be used by only one client", "Have only one reason to change", "Contain only one method"], a: 2 },
+      { id: 32, c: 1, q: "The Open/Closed Principle states that software entities should be:", o: ["Open during development and closed in production", "Open for extension but closed for modification", "Open source and closed for commercial use", "Open to all users and closed to administrators"], a: 1 },
+      { id: 33, c: 1, q: "The Liskov Substitution Principle requires that:", o: ["Subclasses must override every method of the parent", "Interfaces must never be used", "Every class must inherit from exactly one base class", "Objects of a subtype can replace objects of the base type without breaking the program's correctness"], a: 3 },
+      { id: 34, c: 1, q: "The Interface Segregation Principle says that:", o: ["Clients should not be forced to depend on methods they do not use", "Interfaces must be stored in separate databases", "All interfaces must be merged into one large interface", "Each interface must have exactly one implementation"], a: 0 },
+      { id: 35, c: 1, q: "The Dependency Inversion Principle states that:", o: ["Dependencies should be copied into the project instead of referenced", "All dependencies must be resolved at compile time only", "Low-level modules must call high-level modules directly", "High-level modules should depend on abstractions, not on concrete low-level implementations"], a: 3 },
+      { id: 36, c: 1, q: "In ASP.NET Core, the Dependency Inversion Principle is typically put into practice with:", o: ["Global static variables", "Copying classes into each project", "The built-in dependency injection container (registering services in builder.Services)", "Hard-coded \"new\" calls in every controller"], a: 2 },
+      { id: 37, c: 1, q: "Applied at the level of the whole information system, the Single Responsibility Principle means that:", o: ["There is only one application in the company", "Each business entity is managed by several competing applications", "Each service must be maintained by one person", "Each service or application owns one clearly delimited business responsibility"], a: 3 },
+      { id: 38, c: 1, q: "Adding a new module to a system through a standard extension point (such as a plug-in or webhook) without changing the core illustrates which principle?", o: ["Don't Repeat Yourself", "Interface Segregation Principle", "Open/Closed Principle", "Liskov Substitution Principle"], a: 2 },
+      { id: 39, c: 1, q: "What are the four levels of the C4 model?", o: ["Client, Cache, Cloud, Cluster", "Classes, Contracts, Commands, Controllers", "Concept, Cost, Calendar, Customers", "Context, Containers, Components, Code"], a: 3 },
+      { id: 40, c: 1, q: "A C4 System Context diagram shows:", o: ["The system in scope, its users and the external systems it interacts with", "The database schema with all columns", "The classes and methods of one component", "The physical cabling of the data center"], a: 0 },
+      { id: 41, c: 1, q: "In the C4 model, a \"container\" is:", o: ["Always and only a Docker container", "A physical server rack", "A class that holds other classes", "A separately runnable or deployable unit such as a web application, an API or a database"], a: 3 },
+      { id: 42, c: 1, q: "Which C4 level describes groupings of related functionality inside a single container?", o: ["Component", "Context", "Landscape", "Deployment"], a: 0 },
+      { id: 43, c: 1, q: "ArchiMate is:", o: ["A .NET library for building web APIs", "A container orchestrator", "An open modeling language for enterprise architecture standardized by The Open Group", "A NoSQL database"], a: 2 },
+      { id: 44, c: 1, q: "TOGAF is best described as:", o: ["A message broker", "A JavaScript front-end framework", "A diagramming tool for UML class diagrams", "An enterprise architecture framework whose core method is the Architecture Development Method (ADM)"], a: 3 },
+      { id: 45, c: 1, q: "A core principle of service-oriented architecture is that services:", o: ["Share their internal database tables with all consumers", "Must be written in the same language as their consumers", "Are always deployed together in one process", "Expose business capabilities through well-defined contracts and are loosely coupled"], a: 3 },
+      { id: 46, c: 1, q: "In a REST API, a resource is identified by:", o: ["A URI", "A thread identifier", "A database row number", "A session cookie"], a: 0 },
+      { id: 47, c: 1, q: "Which HTTP method is intended for partially updating an existing resource?", o: ["PATCH", "GET", "HEAD", "OPTIONS"], a: 0 },
+      { id: 48, c: 1, q: "Which HTTP status code indicates that a new resource was successfully created?", o: ["204 No Content", "201 Created", "301 Moved Permanently", "200 OK"], a: 1 },
+      { id: 49, c: 1, q: "What is the OpenAPI Specification used for?", o: ["Managing database migrations", "Defining business process diagrams", "Encrypting network traffic", "Describing the contract of an HTTP/REST API in a standard, machine-readable format"], a: 3 },
+      { id: 50, c: 1, q: "The \"contract-first\" approach to API design means:", o: ["The interface contract is defined and agreed upon before the implementation is written", "The API has no contract", "Contracts are signed by lawyers before development", "The code is written first and the contract is generated later if needed"], a: 0 },
+      { id: 51, c: 1, q: "Which HTTP method should be safe, i.e. must not change the state of the resource?", o: ["GET", "POST", "PUT", "PATCH"], a: 0 },
+      { id: 52, c: 2, q: "In Domain-Driven Design, the ubiquitous language is:", o: ["A shared vocabulary used by domain experts and developers, and reflected in the code", "A query language for databases", "A programming language that runs on every platform", "The language used in the user interface translations"], a: 0 },
+      { id: 53, c: 2, q: "A bounded context in DDD is:", o: ["A loop with a fixed number of iterations", "A network firewall zone", "The maximum size of a database", "An explicit boundary within which a domain model and its terms have one precise meaning"], a: 3 },
+      { id: 54, c: 2, q: "What distinguishes an entity from a value object in DDD?", o: ["Value objects have a unique identifier, entities do not", "Entities are stored in memory, value objects only in files", "An entity is always immutable; a value object always changes", "An entity has an identity that persists over time; a value object is defined only by its attributes"], a: 3 },
+      { id: 55, c: 2, q: "Which of the following is the best example of a value object?", o: ["An order with an order identifier", "A monetary amount with currency (e.g. 100 EUR)", "A customer with a customer number", "An employee with a personnel number"], a: 1 },
+      { id: 56, c: 2, q: "An aggregate in DDD is:", o: ["A backup of the database", "A collection of all microservices", "A cluster of related objects treated as one unit, accessed through an aggregate root that enforces invariants", "A SQL function such as SUM or COUNT"], a: 2 },
+      { id: 57, c: 2, q: "The word \"customer\" means different things to the billing team and to the support team. In DDD, this is handled by:", o: ["Removing the concept of customer", "Forcing both teams to use one single shared definition everywhere", "Modeling it in separate bounded contexts, each with its own precise definition", "Storing it only in the billing database"], a: 2 },
+      { id: 58, c: 2, q: "An anti-corruption layer is used to:", o: ["Prevent SQL injection attacks", "Detect corrupted files on disk", "Translate between two models so that one bounded context is not polluted by another's concepts", "Compress network messages"], a: 2 },
+      { id: 59, c: 2, q: "A domain event is:", o: ["Something meaningful that happened in the business domain, usually named in the past tense (e.g. OrderPlaced)", "A mouse click in the user interface", "A scheduled server reboot", "An exception thrown by the runtime"], a: 0 },
+      { id: 60, c: 2, q: "Why is precise semantics of data important when systems exchange information?", o: ["Because semantics reduce the disk space used", "Because the same field name can be interpreted differently, causing silent errors between systems", "Because semantics determine the color of the user interface", "Because only binary data can be exchanged"], a: 1 },
+      { id: 61, c: 2, q: "The main goal of Master Data Management (MDM) is to:", o: ["Replace all transactional systems", "Provide consistent, authoritative and high-quality master data across the enterprise", "Manage server hardware inventory only", "Store application log files"], a: 1 },
+      { id: 62, c: 2, q: "Which of the following are typical examples of master data?", o: ["Temporary session tokens", "Customers, products and suppliers", "HTTP request logs", "CPU temperature readings"], a: 1 },
+      { id: 63, c: 2, q: "In MDM, a \"golden record\" is:", o: ["A record stored on a gold-plated disk", "A record that can never be read", "The first record ever inserted in a table", "The single, consolidated and most reliable version of a business entity"], a: 3 },
+      { id: 64, c: 2, q: "Who is typically responsible for the quality of a given master data domain?", o: ["Any end user who notices an error", "The network administrator", "A data steward or data owner from the business side", "The database engine"], a: 2 },
+      { id: 65, c: 2, q: "In a centralized (hub) MDM architecture:", o: ["There is no central component at all", "Master data are created and maintained in the central hub, and other applications consume them from it", "Each application keeps its own master copy and never shares it", "Master data are stored only in spreadsheets"], a: 1 },
+      { id: 66, c: 2, q: "Which set lists common data quality dimensions?", o: ["Latency, jitter, bandwidth, packet loss", "Color, font, size, alignment", "Inheritance, polymorphism, encapsulation, abstraction", "Completeness, accuracy, consistency, timeliness"], a: 3 },
+      { id: 67, c: 2, q: "What is the advantage of a common \"pivot\" exchange format between systems?", o: ["It doubles the number of interfaces to maintain", "It removes the need for any documentation", "It forces all systems to use the same database", "Each system maps only to the pivot format instead of to every other system, reducing the number of mappings"], a: 3 },
+      { id: 68, c: 2, q: "Deduplication (matching and merging) in MDM consists of:", o: ["Splitting one record into several", "Copying every record twice for safety", "Deleting all old records", "Detecting records that represent the same real-world entity and consolidating them"], a: 3 },
+      { id: 69, c: 2, q: "Why should a data referential keep the history of changes of an entity?", o: ["To make queries slower on purpose", "To avoid storing the current state", "Because history is required to compile the service", "To trace who changed what and when, and to reconstruct the state of the entity at a past date"], a: 3 },
+      { id: 70, c: 2, q: "BPMN is:", o: ["A standard graphical notation (by the OMG) for modeling business processes", "A container image format", "A network protocol", "A programming language for databases"], a: 0 },
+      { id: 71, c: 2, q: "In BPMN, an exclusive gateway means that:", o: ["A user must log in", "All outgoing paths are taken in parallel", "The process ends immediately", "Exactly one of the outgoing paths is taken, based on conditions"], a: 3 },
+      { id: 72, c: 2, q: "In BPMN, a parallel gateway is used to:", o: ["Call a REST API", "Throw an error", "Split the flow into branches that run simultaneously, or synchronize them", "Choose exactly one branch"], a: 2 },
+      { id: 73, c: 2, q: "What is the difference between orchestration and choreography of services?", o: ["Orchestration is for music applications only", "There is no difference", "Choreography always requires a single central database", "Orchestration uses a central coordinator; in choreography services react to events without a central controller"], a: 3 },
+      { id: 74, c: 2, q: "Low-code platforms allow:", o: ["Building applications or workflows mostly through visual configuration with little hand-written code", "Running code without any hardware", "Compiling C# into JavaScript only", "Writing code only in assembly language"], a: 0 },
+      { id: 75, c: 2, q: "Which is a well-known risk of uncontrolled low-code adoption?", o: ["Impossibility to model any process", "Shadow IT and dependence on a specific platform vendor", "Mandatory use of mainframes", "Too much hand-written code"], a: 1 },
+      { id: 76, c: 2, q: "Why is it beneficial to externalize business processes into a BPM engine?", o: ["It stores all process data in the user interface", "Processes can be changed and monitored without modifying and redeploying the business applications", "It makes processes impossible to change", "It removes the need for business processes"], a: 1 },
+      { id: 77, c: 2, q: "In BPMN, which task type represents work performed by a person?", o: ["Script task", "Timer event", "User task", "Service task"], a: 2 },
+      { id: 78, c: 2, q: "A Business Rules Management System (BRMS) is used to:", o: ["Manage user passwords", "Monitor CPU usage", "Compile .NET projects", "Define, store and execute business rules outside of the application code"], a: 3 },
+      { id: 79, c: 2, q: "DMN (Decision Model and Notation) is:", o: ["A DNS resolution protocol", "An OMG standard for modeling decisions, notably with decision tables", "A type of SQL index", "A .NET dependency manager"], a: 1 },
+      { id: 80, c: 2, q: "Which of the following is an example of a business rule?", o: ["The application is written in C#", "The web server listens on port 443", "A 10% discount applies to orders above 1000 USD for loyal customers", "The database uses UTF-8 encoding"], a: 2 },
+      { id: 81, c: 2, q: "What is the main drawback of hard-coding business rules inside applications?", o: ["Every rule change requires modifying, testing and redeploying the code", "Rules run faster than necessary", "Rules become visible to all customers", "Business users can change rules too easily"], a: 0 },
+      { id: 82, c: 2, q: "In a DMN decision table with the \"Unique\" hit policy:", o: ["At most one rule can match for a given input", "The first rule is always ignored", "All matching rules are applied and summed", "Rules are executed randomly"], a: 0 },
+      { id: 83, c: 2, q: "Who benefits most directly from externalized, readable business rules?", o: ["Only the database administrator", "Business experts, who can understand and validate (or even update) the rules themselves", "Only the network team", "Nobody; rules become harder to read"], a: 1 },
+      { id: 84, c: 2, q: "What is the difference between authentication and authorization?", o: ["Authorization happens only before authentication", "They are synonyms", "Authentication decides permissions; authorization checks the password", "Authentication verifies who the user is; authorization decides what the user is allowed to do"], a: 3 },
+      { id: 85, c: 2, q: "Role-Based Access Control (RBAC) grants permissions based on:", o: ["The user's IP address only", "The roles assigned to the user", "The time of day only", "The length of the password"], a: 1 },
+      { id: 86, c: 2, q: "Attribute-Based Access Control (ABAC) differs from RBAC because it:", o: ["Uses only usernames", "Evaluates policies on attributes of the user, the resource, the action and the context", "Does not allow any policies", "Works only for file systems"], a: 1 },
+      { id: 87, c: 2, q: "In the XACML architecture, which component evaluates policies and returns a Permit/Deny decision?", o: ["Policy Decision Point (PDP)", "Policy Enforcement Point (PEP)", "Policy Information Point (PIP)", "Policy Administration Point (PAP)"], a: 0 },
+      { id: 88, c: 2, q: "In the XACML architecture, the Policy Enforcement Point (PEP) is:", o: ["The database storing business data", "The repository where policies are written", "The component that intercepts the request and enforces the decision returned by the PDP", "The source of additional user attributes"], a: 2 },
+      { id: 89, c: 2, q: "OAuth 2.0 is primarily a framework for:", o: ["Delegated authorization using access tokens", "Encrypting hard drives", "Load balancing HTTP traffic", "Managing database schemas"], a: 0 },
+      { id: 90, c: 2, q: "OpenID Connect adds what on top of OAuth 2.0?", o: ["A graphical modeling notation", "An identity (authentication) layer, including the ID token", "A database replication mechanism", "A new transport protocol replacing HTTP"], a: 1 },
+      { id: 91, c: 2, q: "A JSON Web Token (JWT) is:", o: ["A compact, signed token containing claims about a subject", "A JavaScript framework", "A database table format", "A type of web server"], a: 0 },
+      { id: 92, c: 2, q: "Open Policy Agent (OPA) is:", o: ["A front-end UI library", "A relational database", "A general-purpose policy engine whose policies are written in the Rego language", "An identity provider that stores passwords"], a: 2 },
+      { id: 93, c: 2, q: "The principle of least privilege states that:", o: ["All users should be administrators", "Only anonymous users have access", "Users and services get only the permissions strictly needed for their tasks", "Permissions should be granted permanently to everyone"], a: 2 },
+      { id: 94, c: 2, q: "What is a key benefit of externalizing authorization from business applications?", o: ["Passwords can be stored in plain text", "Access policies are centralized, consistent, auditable and can change without redeploying applications", "Each application can invent its own incompatible rules", "Authorization checks are no longer needed"], a: 1 },
+      { id: 95, c: 2, q: "When decomposing a system into services, the recommended main criterion is:", o: ["Business capabilities / functional responsibilities", "The alphabetical order of class names", "The number of developers in each team", "The size of source files"], a: 0 },
+      { id: 96, c: 2, q: "Good modular decomposition aims for:", o: ["High cohesion inside modules and low coupling between them", "One module per database column", "Maximum shared state between modules", "Low cohesion and high coupling"], a: 0 },
+      { id: 97, c: 2, q: "Several services reading and writing directly into the same database tables is considered:", o: ["A requirement of REST", "The best way to ensure independence", "An anti-pattern, because it creates hidden coupling between services", "A form of the Open/Closed Principle"], a: 2 },
+      { id: 98, c: 2, q: "Where should validation of the data of a business entity (e.g. an author) primarily reside?", o: ["Only in the user's browser", "In the data referential service that owns that entity", "In the network firewall", "In every client application separately and differently"], a: 1 },
+      { id: 99, c: 2, q: "In a well-decomposed system, each service:", o: ["Duplicates the logic of all other services", "Must be deployed together with every other service", "Shares its private database with all other services", "Owns its data and exposes it only through its interface"], a: 3 },
+      { id: 100, c: 2, q: "Which set of responsibilities is typically separated out of business applications in the target architecture?", o: ["Routers, switches, cables and firewalls", "Compilers, linkers, debuggers and editors", "Data referentials (MDM), business rules (BRMS), business processes (BPM) and identity/authorization (IAM)", "CSS styles, images, fonts and icons"], a: 2 },
+      { id: 101, c: 2, q: "For a non-differentiating capability such as identity management, the recommended approach is usually to:", o: ["Develop a fully custom solution from scratch", "Skip the capability entirely", "Plug in a standard, proven external module through standard protocols", "Copy the code of another company"], a: 2 },
+      { id: 102, c: 2, q: "In a \"build vs buy\" decision, what should a company typically build itself?", o: ["The core business capabilities that differentiate it from competitors", "Its own database engine", "Its own email server protocol", "Its own operating system"], a: 0 },
+      { id: 103, c: 2, q: "Keycloak is an example of:", o: ["A BPMN modeling tool", "An open-source identity and access management (IAM) solution", "A document-oriented database", "A CSS framework"], a: 1 },
+      { id: 104, c: 2, q: "CMIS is a standard that enables:", o: ["Load balancing of web servers", "Compilation of C# code", "Interoperability with electronic document / content management systems", "Real-time video streaming"], a: 2 },
+      { id: 105, c: 2, q: "A webhook is:", o: ["An HTTP callback by which a system notifies another system when an event occurs", "A fishing tool used by network administrators", "A browser extension", "A database trigger that deletes data"], a: 0 },
+      { id: 106, c: 2, q: "Which design pattern is commonly used to connect an external module whose interface does not match the one expected by the system?", o: ["Adapter", "Memento", "Builder", "Singleton"], a: 0 },
+      { id: 107, c: 2, q: "Why is it important that external modules are connected through standard protocols (e.g. OpenID Connect, CMIS, BPMN)?", o: ["So that no documentation is needed", "So that the vendor can lock the customer in", "So that a module can be replaced by another compliant product with minimal impact", "So that modules cannot be upgraded"], a: 2 },
+      { id: 108, c: 3, q: "Which ASP.NET Core project type is most appropriate for implementing a data referential exposed over HTTP?", o: ["Console game template", "WPF desktop application", "Windows Forms application", "ASP.NET Core Web API"], a: 3 },
+      { id: 109, c: 3, q: "In a \"write-only\" (append-only) data referential, modifications are:", o: ["Applied by deleting and recreating the whole database", "Never stored", "Recorded as successive changes so that the full history is preserved, instead of overwriting previous values", "Only kept in memory"], a: 2 },
+      { id: 110, c: 3, q: "Event sourcing means that:", o: ["The state of an entity is derived from the ordered sequence of events/changes that happened to it", "Events are sent only by email", "The database stores only the latest value and no history", "All events are deleted after processing"], a: 0 },
+      { id: 111, c: 3, q: "CQRS (Command Query Responsibility Segregation) means:", o: ["Running queries only on Sundays", "Using one SQL query for every command", "Encrypting queries and commands", "Separating the model used to change data (commands) from the model used to read data (queries)"], a: 3 },
+      { id: 112, c: 3, q: "In ASP.NET Core, partial updates in the JSON Patch (RFC 6902) format are typically received as which type?", o: ["DbContext", "IHostedService", "HttpClient", "JsonPatchDocument"], a: 3 },
+      { id: 113, c: 3, q: "Which of the following is a valid JSON Patch (RFC 6902) operation?", o: ["overwrite_table", "merge_into", "replace", "update_all"], a: 2 },
+      { id: 114, c: 3, q: "After successfully creating a resource, an ASP.NET Core controller usually returns:", o: ["Ok() with status 200 and no location", "NotFound()", "BadRequest()", "CreatedAtAction(...), producing 201 Created with the location of the new resource"], a: 3 },
+      { id: 115, c: 3, q: "The [ApiController] attribute in ASP.NET Core provides, among other things:", o: ["Automatic database creation", "Automatic compilation to JavaScript", "Automatic HTTP 400 responses when model validation fails", "Automatic user interface generation"], a: 2 },
+      { id: 116, c: 3, q: "Which dependency injection lifetime creates one instance per HTTP request in ASP.NET Core?", o: ["Static", "Singleton", "Transient", "Scoped"], a: 3 },
+      { id: 117, c: 3, q: "A document-oriented database such as MongoDB stores data as:", o: ["Plain CSV files", "Fixed rows in strictly typed tables only", "Flexible JSON-like (BSON) documents grouped in collections", "Images"], a: 2 },
+      { id: 118, c: 3, q: "Swashbuckle / Swagger UI in an ASP.NET Core API is used to:", o: ["Generate the OpenAPI description and an interactive documentation page for the API", "Host the API in production", "Replace unit tests", "Encrypt the database"], a: 0 },
+      { id: 119, c: 3, q: "Why should list endpoints of a data referential support pagination?", o: ["To make the API harder to use", "Because HTTP cannot return more than 10 items", "To hide data from administrators", "To limit the size of responses and keep performance acceptable with large data sets"], a: 3 },
+      { id: 120, c: 3, q: "OData is:", o: ["A relational database engine", "A front-end CSS library", "An authentication protocol", "A standard protocol for building queryable REST APIs (e.g. $filter, $orderby, $top, $skip)"], a: 3 },
+      { id: 121, c: 3, q: "Why do ASP.NET Core controllers usually use async/await for database queries?", o: ["Because synchronous code cannot compile", "To disable exception handling", "To make the code run on the client", "To free server threads while waiting for I/O, improving scalability"], a: 3 },
+      { id: 122, c: 3, q: "Which HTTP status code means that the request succeeded but there is no content to return?", o: ["201 Created", "200 OK", "204 No Content", "400 Bad Request"], a: 2 },
+      { id: 123, c: 3, q: "Using ETags with the 304 Not Modified response allows:", o: ["Encrypting the response body", "Servers to delete outdated resources", "Clients to reuse cached data when the resource has not changed", "Users to log in without a password"], a: 2 },
+      { id: 124, c: 3, q: "In a data referential that keeps history, a query that returns the state of an entity at a given past date is useful for:", o: ["Speeding up writes", "Changing the past values", "Auditing and reconstructing what was known at that moment", "Deleting old data"], a: 2 },
+      { id: 125, c: 3, q: "With CQRS, a read model is often:", o: ["The same object used for every write operation", "A projection optimized for queries, built from the data written by the command side", "A user interface component", "A log file"], a: 1 },
+      { id: 126, c: 3, q: "Which LINQ method is used to filter a collection by a condition in C#?", o: ["Select", "OrderBy", "Where", "Aggregate"], a: 2 },
+      { id: 127, c: 3, q: "What is the purpose of a Dockerfile?", o: ["To write unit tests", "To define DNS records", "To describe step by step how to build a container image", "To store the application's database"], a: 2 },
+      { id: 128, c: 3, q: "What is the benefit of a multi-stage Docker build for a .NET application?", o: ["The SDK is used only to build, while the final image contains only the smaller runtime and published output", "It makes the image larger for safety", "It runs the application on several machines at once", "It removes the need for a runtime"], a: 0 },
+      { id: 129, c: 3, q: "Docker Compose is used to:", o: ["Compose music for applications", "Replace Git", "Define and run multi-container applications (e.g. API + database) from a single YAML file", "Compile .NET code"], a: 2 },
+      { id: 130, c: 3, q: "What is the difference between a container image and a container?", o: ["They are exactly the same", "Images run only on Windows", "An image is a read-only template; a container is a running instance of an image", "A container is a template; an image is a running process"], a: 2 },
+      { id: 131, c: 3, q: "In Kubernetes, the smallest deployable unit is:", o: ["A node", "A cluster", "A namespace", "A pod"], a: 3 },
+      { id: 132, c: 3, q: "How is configuration (e.g. a database connection string) best supplied to a containerized ASP.NET Core service?", o: ["By hard-coding it in the source code", "By editing the compiled DLL", "By typing it manually after each start", "Through environment variables or external configuration, without rebuilding the image"], a: 3 },
+      { id: 133, c: 3, q: "Why is a Docker volume used for a database container?", o: ["To increase CPU speed", "To encrypt network traffic", "To make the container start faster", "To persist data beyond the lifetime of the container"], a: 3 },
+      { id: 134, c: 3, q: "A health check endpoint in a service allows:", o: ["Orchestrators and load balancers to detect whether the service is running correctly", "Users to check their medical data", "Developers to skip testing", "The database to be backed up"], a: 0 },
+      { id: 135, c: 3, q: "Horizontal scaling means:", o: ["Splitting the database into columns", "Making the screen wider", "Adding more RAM to a single server", "Adding more instances of a service to share the load"], a: 3 },
+      { id: 136, c: 3, q: "When an entity in one referential refers to an entity managed by another referential (e.g. a book and its author), it should preferably:", o: ["Ignore the relationship", "Store a reference (identifier/URI) to the other entity rather than a full copy of its data", "Access the other referential's database directly", "Copy all the data of the other entity and maintain it separately"], a: 1 },
+      { id: 137, c: 3, q: "Eventual consistency means that:", o: ["Data replicated across services may be temporarily different but converge to a consistent state", "Data are always perfectly consistent at every instant", "Data are never consistent", "Consistency is checked only once a year"], a: 0 },
+      { id: 138, c: 3, q: "Instead of distributed transactions across several services, modern architectures commonly use:", o: ["Manual copying of data by users", "Events and compensating actions (sagas)", "Shared memory between servers", "A single global lock on all databases"], a: 1 },
+      { id: 139, c: 3, q: "Building the second referential with the same structure and patterns as the first one mainly brings:", o: ["The need for a new programming language", "Consistency, reuse and easier maintenance across referentials", "Stronger coupling between the two databases", "More technical debt"], a: 1 },
+      { id: 140, c: 3, q: "When the first referential is temporarily unavailable, a well-designed second referential should:", o: ["Degrade gracefully (e.g. timeouts, retries, circuit breaker) instead of failing completely", "Delete its own data", "Start writing into the first referential's database", "Block all requests forever"], a: 0 },
+      { id: 141, c: 3, q: "The circuit breaker pattern is used to:", o: ["Encrypt traffic between services", "Compress HTTP responses", "Cut the power supply of servers", "Stop calling a failing dependency for a while to avoid cascading failures"], a: 3 },
+      { id: 142, c: 3, q: "In the target architecture, how should a graphical user interface access business data?", o: ["By reading the services' log files", "By sharing memory with the services", "Through the APIs of the data referential services", "By connecting directly to the services' databases"], a: 2 },
+      { id: 143, c: 3, q: "Blazor is:", o: ["A NoSQL database", "An identity provider", "A container orchestrator", "A .NET framework for building interactive web user interfaces with C# and Razor components"], a: 3 },
+      { id: 144, c: 3, q: "CORS (Cross-Origin Resource Sharing) must be configured on an API when:", o: ["The database is in the same container", "A web page served from one origin needs to call the API hosted on another origin from the browser", "The API is called only from another server", "The API uses only the GET method"], a: 1 },
+      { id: 145, c: 3, q: "Why should business logic not be placed in the user interface?", o: ["Because user interfaces cannot contain code", "Because the same logic would have to be duplicated in every client and could be bypassed", "Because it is forbidden by HTTP", "Because business logic slows down CSS"], a: 1 },
+      { id: 146, c: 3, q: "A Single Page Application (SPA) is:", o: ["A web application that loads once and then updates the page dynamically by calling APIs", "An application with only one user", "A website with only one HTML element", "A server-side batch job"], a: 0 },
+      { id: 147, c: 3, q: "Which change to a JSON API response is usually backward compatible?", o: ["Adding a new optional field", "Renaming an existing field", "Removing an existing field", "Changing a field's type from number to string"], a: 0 },
+      { id: 148, c: 3, q: "Which is a common strategy for API versioning?", o: ["Including the version in the URL path, e.g. /api/v2/authors", "Never documenting the version", "Deleting the previous version without notice", "Changing the server's IP address for each version"], a: 0 },
+      { id: 149, c: 3, q: "The \"tolerant reader\" principle recommends that API clients:", o: ["Fail whenever an unexpected field appears", "Ignore unknown fields and depend only on the data they actually need", "Read every field of every response", "Reject responses larger than 1 KB"], a: 1 },
+      { id: 150, c: 3, q: "Before removing an old API version, a responsible approach is to:", o: ["Mark it as deprecated, communicate a timeline and give clients time to migrate", "Remove it immediately without notice", "Change its behavior randomly", "Rename it secretly"], a: 0 },
+      { id: 151, c: 3, q: "Extending a system through standard interfaces rather than modifying existing code mostly respects which principle?", o: ["Big-bang rewrite principle", "Single Responsibility Principle only for UI", "Open/Closed Principle", "Principle of maximum coupling"], a: 2 },
+      { id: 152, c: 3, q: "How can a data referential notify a business process engine that an entity has changed, without being tightly coupled to it?", o: ["By sending an email to a developer", "By publishing an event or calling a registered webhook", "By writing directly into the process engine's database", "By restarting the process engine"], a: 1 },
+      { id: 153, c: 3, q: "In the publish/subscribe messaging pattern:", o: ["Publishers send messages to a topic without knowing which subscribers will receive them", "Messages are always lost", "Only one subscriber is allowed per system", "Each sender must know the address of every receiver"], a: 0 },
+      { id: 154, c: 3, q: "Why should message consumers be idempotent?", o: ["Because messages are never delivered", "Because only one consumer can exist", "Because with at-least-once delivery the same message may be received more than once", "Because idempotency makes messages smaller"], a: 2 },
+      { id: 155, c: 3, q: "In a BPMN process, which element is typically used to call a REST API of a data referential automatically?", o: ["Lane", "User task", "Manual task", "Service task"], a: 3 },
+      { id: 156, c: 3, q: "Asynchronous messaging (e.g. with a message broker such as RabbitMQ) between services mainly provides:", o: ["Direct access to the receiver's database", "Guaranteed instant response to every request", "Temporal decoupling: sender and receiver do not need to be available at the same time", "Removal of all network traffic"], a: 2 },
+      { id: 157, c: 3, q: "A saga in distributed systems is:", o: ["A type of database index", "A sequence of local transactions with compensating actions to undo steps if a later step fails", "A very long log file", "A front-end routing library"], a: 1 },
+      { id: 158, c: 3, q: "In a well-aligned and well-decomposed information system, a change in one business function should:", o: ["Require modifying every application in the system", "Impact mainly the component responsible for that function, keeping the change localized", "Require a full rewrite of the system", "Be impossible to implement"], a: 1 },
+      { id: 159, c: 3, q: "When a business rule is externalized in a BRMS and needs to change, the typical action is to:", o: ["Rewrite and recompile all applications", "Reinstall the operating system", "Update the rule in the rules engine, without modifying and redeploying the business applications", "Change the database schema"], a: 2 },
+      { id: 160, c: 3, q: "Why is impact analysis performed before modifying a system?", o: ["To avoid writing any documentation", "To decide the color of the new screens", "To increase technical debt", "To identify which components, interfaces and data will be affected by the change"], a: 3 },
+      { id: 161, c: 3, q: "Automated regression tests in a CI/CD pipeline help to:", o: ["Detect quickly that a modification has broken existing behavior", "Make deployments impossible", "Remove the need for code reviews completely", "Hide bugs from users"], a: 0 },
+      { id: 162, c: 3, q: "Blue-green deployment consists of:", o: ["Deleting the old version before testing the new one", "Running the new version alongside the old one and switching traffic once it is validated", "Deploying only on weekends", "Painting the user interface blue and green"], a: 1 },
+      { id: 163, c: 3, q: "Feature flags (feature toggles) allow:", o: ["Encrypting configuration files", "Translating the application into other languages", "Enabling or disabling functionality at runtime without redeploying the code", "Removing all old features automatically"], a: 2 },
+      // 4 дополнительных вопроса из тестов Coursera (87.5%)
+      { id: 164, c: 2, coursera: true, q: "What is required for two sides to share information according to the content?", o: ["A shared password", "A central database", "Write authorizations and an external identifier", "A mutual agreement on data formats"], a: 2 },
+      { id: 165, c: 2, coursera: true, q: "What is a major drawback of externalizing business rules in a BRMS according to the content?", o: ["It can significantly slow down rule execution", "It makes the rules more difficult to understand", "It reduces the ability to share rules across applications", "It increases the cost of implementation"], a: 0 },
+      { id: 166, c: 2, coursera: true, q: "What is the primary purpose of a middle office in business process integration?", o: ["To interrupt a process for human review and approval before continuing", "To replace all manual tasks with machine learning algorithms", "To automate all business decisions without human involvement", "To route messages based on predefined business rules"], a: 0 },
+      { id: 167, c: 3, coursera: true, q: "What principle should be prioritized when modifying data content during the life cycle of an application to ensure smooth operation with older versions?", o: ["Data compression", "Backward compatibility", "Data encryption", "Forward compatibility"], a: 3 }
+    ];
+
+    const STORAGE_KEY = 'ea_dotnet_quiz_state_v2';
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    // Состояние приложения
+    let state = {
+      mode: 'all',          // 'all' | 'c1' | 'c2' | 'c3' | 'coursera' | 'mistakes' | 'bookmarks'
+      shuffleQ: false,
+      shuffleA: false,
+      instantFeedback: true,
+      examSubmitted: false,
+      answers: {},          // { [questionId]: originalOptionIndex }
+      mistakes: [],         // [questionId, ...]
+      bookmarks: [],        // [questionId, ...]
+      currentIndex: 0
+    };
+
+    // Активный список вопросов в текущей сессии и карта перемешанных вариантов
+    let activeQuestions = [];
+    let optionOrders = {}; // { [questionId]: [0, 1, 2, 3] }
+
+    // Загрузка сохраненного состояния из localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Не удалось прочитать localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mode: state.mode,
+          shuffleQ: state.shuffleQ,
+          shuffleA: state.shuffleA,
+          instantFeedback: state.instantFeedback,
+          examSubmitted: state.examSubmitted,
+          answers: state.answers,
+          mistakes: state.mistakes,
+          bookmarks: state.bookmarks
+        }));
+      } catch (e) {
+        console.warn('Не удалось сохранить в localStorage:', e);
+      }
+    }
+
+    // Алгоритм Фишера-Йетса для перемешивания массивов
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Построение списка вопросов для выбранного фильтра
+    function rebuildSession(keepQuestionId = null) {
+      let filtered = [];
+      if (state.mode === 'all') filtered = [...QUESTIONS];
+      else if (state.mode === 'c1') filtered = QUESTIONS.filter(q => q.c === 1);
+      else if (state.mode === 'c2') filtered = QUESTIONS.filter(q => q.c === 2);
+      else if (state.mode === 'c3') filtered = QUESTIONS.filter(q => q.c === 3);
+      else if (state.mode === 'coursera') filtered = QUESTIONS.filter(q => q.coursera === true);
+      else if (state.mode === 'mistakes') filtered = QUESTIONS.filter(q => state.mistakes.includes(q.id));
+      else if (state.mode === 'bookmarks') filtered = QUESTIONS.filter(q => state.bookmarks.includes(q.id));
+
+      if (state.shuffleQ) {
+        filtered = shuffleArray(filtered);
+      }
+
+      activeQuestions = filtered;
+
+      // Формируем порядок вариантов ответов для каждого вопроса
+      optionOrders = {};
+      QUESTIONS.forEach(q => {
+        optionOrders[q.id] = state.shuffleA ? shuffleArray([0, 1, 2, 3]) : [0, 1, 2, 3];
+      });
+
+      if (keepQuestionId !== null) {
+        const idx = activeQuestions.findIndex(q => q.id === keepQuestionId);
+        state.currentIndex = idx >= 0 ? idx : 0;
+      } else {
+        state.currentIndex = 0;
+      }
+
+      renderAll();
+    }
+
+    // Обновление статистики и счетчиков на бейджах
+    function updateStats() {
+      const answeredIds = Object.keys(state.answers).map(Number);
+      let correctCount = 0;
+      answeredIds.forEach(id => {
+        const q = QUESTIONS.find(item => item.id === id);
+        if (q && state.answers[id] === q.a) correctCount++;
+      });
+
+      const totalAnswered = answeredIds.length;
+      const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+      document.getElementById('stat-score').textContent = correctCount;
+      document.getElementById('stat-answered').textContent = totalAnswered;
+      document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('badge-mistakes').textContent = state.mistakes.length;
+      document.getElementById('badge-bookmarks').textContent = state.bookmarks.length;
+
+      // Подсветка активной вкладки фильтра
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const isActive = btn.dataset.mode === state.mode;
+        if (isActive) {
+          btn.className = 'mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5 shrink-0 touch-manipulation';
+        } else {
+          btn.className = 'mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5 shrink-0 touch-manipulation';
+        }
+      });
+    }
+
+    // Отрисовка сетки навигации по вопросам (десктоп + мобильная шторка)
+    function renderNavigator() {
+      const targets = [
+        { el: document.getElementById('navigator-grid'), isMobile: false },
+        { el: document.getElementById('navigator-grid-mobile'), isMobile: true }
+      ];
+
+      targets.forEach(({ el, isMobile }) => {
+        if (!el) return;
+        el.innerHTML = '';
+
+        activeQuestions.forEach((q, idx) => {
+          const btn = document.createElement('button');
+          const isCurrent = idx === state.currentIndex;
+          const userAns = state.answers[q.id];
+          const hasAnswer = userAns !== undefined;
+          const reveal = state.instantFeedback || state.examSubmitted;
+
+          let classes = `${isMobile ? 'h-10 text-sm' : 'h-8 text-xs'} rounded-lg font-semibold transition flex items-center justify-center relative touch-manipulation `;
+
+          if (!hasAnswer) {
+            classes += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 ';
+          } else if (!reveal) {
+            classes += 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-400/50 ';
+          } else if (userAns === q.a) {
+            classes += 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 ';
+          } else {
+            classes += 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40 ';
+          }
+
+          if (isCurrent) {
+            classes += 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900 ';
+          }
+
+          btn.className = classes;
+          btn.textContent = q.id;
+          btn.title = `Вопрос #${q.id}`;
+
+          // Индикатор закладки в углу
+          if (state.bookmarks.includes(q.id)) {
+            const dot = document.createElement('span');
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 absolute top-0.5 right-0.5';
+            btn.appendChild(dot);
+          }
+
+          btn.addEventListener('click', () => {
+            state.currentIndex = idx;
+            renderQuestion();
+            renderNavigator();
+            if (isMobile) {
+              document.getElementById('mobile-grid-modal').classList.add('hidden');
+            }
+          });
+
+          el.appendChild(btn);
+        });
+      });
+    }
+
+    // Отрисовка карточки текущего вопроса
+    function renderQuestion() {
+      const emptyEl = document.getElementById('empty-state');
+      const cardEl = document.getElementById('question-card');
+      const examSummaryEl = document.getElementById('exam-summary-card');
+
+      if (activeQuestions.length === 0) {
+        emptyEl.classList.remove('hidden');
+        cardEl.classList.add('hidden');
+        document.getElementById('progress-text').textContent = '0 вопросов';
+        document.getElementById('mobile-grid-label').textContent = '0 / 0';
+        document.getElementById('progress-bar').style.width = '0%';
+        document.getElementById('empty-title').textContent =
+          state.mode === 'mistakes' ? 'Ошибок пока нет!' : 'Список избранного пуст';
+        document.getElementById('empty-desc').textContent =
+          state.mode === 'mistakes'
+            ? 'Отличная работа — в списке ошибок нет ни одного вопроса.'
+            : 'Нажмите на значок закладки в карточке любого вопроса, чтобы сохранить его сюда.';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      cardEl.classList.remove('hidden');
+
+      const q = activeQuestions[state.currentIndex];
+      const userAns = state.answers[q.id];
+      const hasAnswer = userAns !== undefined;
+      const reveal = state.instantFeedback || state.examSubmitted;
+
+      // Прогресс
+      document.getElementById('course-label').textContent = COURSES[q.c];
+      document.getElementById('progress-text').textContent = `Вопрос ${state.currentIndex + 1} из ${activeQuestions.length}`;
+      document.getElementById('mobile-grid-label').textContent = `${state.currentIndex + 1} / ${activeQuestions.length}`;
+      const pct = Math.round(((state.currentIndex + 1) / activeQuestions.length) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      // Заголовок и номер
+      document.getElementById('q-number-badge').textContent = `Вопрос #${q.id}`;
+      const courseraBadge = document.getElementById('q-coursera-badge');
+      if (q.coursera) {
+        courseraBadge.classList.remove('hidden');
+      } else {
+        courseraBadge.classList.add('hidden');
+      }
+      document.getElementById('q-text').textContent = q.q;
+
+      // Статус ответа
+      const statusPill = document.getElementById('q-status-pill');
+      if (hasAnswer && reveal) {
+        statusPill.classList.remove('hidden');
+        if (userAns === q.a) {
+          statusPill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+          statusPill.textContent = 'Верно ✓';
+        } else {
+          statusPill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400';
+          statusPill.textContent = 'Ошибка ✕';
+        }
+      } else if (hasAnswer && !reveal) {
+        statusPill.classList.remove('hidden');
+        statusPill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400';
+        statusPill.textContent = 'Ответ выбран';
+      } else {
+        statusPill.classList.add('hidden');
+      }
+
+      // Кнопка избранного
+      const isBookmarked = state.bookmarks.includes(q.id);
+      const bmBtn = document.getElementById('btn-bookmark');
+      const bmIcon = document.getElementById('bookmark-icon');
+      const bmText = document.getElementById('bookmark-text');
+      if (isBookmarked) {
+        bmBtn.className = 'p-2.5 sm:p-2 rounded-xl border border-amber-400/50 bg-amber-500/15 text-amber-600 dark:text-amber-400 transition flex items-center gap-1.5 text-xs font-semibold touch-manipulation';
+        bmIcon.setAttribute('fill', 'currentColor');
+        bmText.textContent = 'В избранном';
+      } else {
+        bmBtn.className = 'p-2.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-slate-400 hover:text-amber-500 transition flex items-center gap-1.5 text-xs font-medium touch-manipulation';
+        bmIcon.setAttribute('fill', 'none');
+        bmText.textContent = 'В избранное';
+      }
+
+      // Варианты ответов (с крупным тап-таргетом под мобильные)
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      const order = optionOrders[q.id] || [0, 1, 2, 3];
+
+      order.forEach((origIdx, displayIdx) => {
+        const optionText = q.o[origIdx];
+        const btn = document.createElement('button');
+        const isSelected = userAns === origIdx;
+        const isCorrect = origIdx === q.a;
+
+        let btnClass = 'w-full text-left p-3.5 sm:p-4 min-h-[52px] rounded-xl border transition-all flex items-start gap-3 group touch-manipulation ';
+        let badgeClass = 'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 transition ';
+
+        if (hasAnswer && reveal) {
+          if (isCorrect) {
+            btnClass += 'bg-emerald-500/10 border-emerald-500 text-slate-900 dark:text-slate-100 ';
+            badgeClass += 'bg-emerald-500 text-white ';
+          } else if (isSelected && !isCorrect) {
+            btnClass += 'bg-rose-500/10 border-rose-500 text-slate-900 dark:text-slate-100 ';
+            badgeClass += 'bg-rose-500 text-white ';
+          } else {
+            btnClass += 'bg-slate-50/60 dark:bg-slate-900/40 border-slate-200/70 dark:border-slate-800 text-slate-400 dark:text-slate-500 ';
+            badgeClass += 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 ';
+          }
+        } else if (isSelected) {
+          btnClass += 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-500 text-slate-900 dark:text-slate-100 ';
+          badgeClass += 'bg-indigo-600 text-white ';
+        } else {
+          btnClass += 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-slate-50 dark:hover:bg-slate-800/60 active:scale-[0.99] ';
+          badgeClass += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 group-hover:bg-indigo-600 group-hover:text-white ';
+        }
+
+        btn.className = btnClass;
+        btn.innerHTML = `
+          <span class="${badgeClass}">${LETTERS[displayIdx]}</span>
+          <span class="text-sm sm:text-[15px] leading-snug pt-0.5">${optionText}</span>
+        `;
+
+        btn.addEventListener('click', () => handleSelectAnswer(origIdx));
+        container.appendChild(btn);
+      });
+
+      // Кнопки навигации (десктоп + мобильная нижняя панель)
+      const isFirst = state.currentIndex === 0;
+      const isLast = state.currentIndex === activeQuestions.length - 1;
+
+      document.getElementById('btn-prev').disabled = isFirst;
+      document.getElementById('btn-prev-mobile').disabled = isFirst;
+
+      document.getElementById('btn-next').textContent = isLast ? 'В начало ↺' : 'Следующий →';
+      document.getElementById('btn-next-mobile').textContent = isLast ? 'В начало ↺' : 'Далее →';
+
+      // Кнопка завершения экзамена (если выключена мгновенная проверка)
+      const finishBtn = document.getElementById('btn-finish-exam');
+      const finishBtnMobile = document.getElementById('btn-finish-exam-mobile');
+      if (!state.instantFeedback && !state.examSubmitted) {
+        finishBtn.classList.remove('hidden');
+        finishBtnMobile.classList.remove('hidden');
+      } else {
+        finishBtn.classList.add('hidden');
+        finishBtnMobile.classList.add('hidden');
+      }
+
+      if (!state.instantFeedback && state.examSubmitted) {
+        examSummaryEl.classList.remove('hidden');
+        let sessionCorrect = 0;
+        activeQuestions.forEach(item => {
+          if (state.answers[item.id] === item.a) sessionCorrect++;
+        });
+        const sessionPct = Math.round((sessionCorrect / activeQuestions.length) * 100);
+        document.getElementById('exam-summary-text').textContent =
+          `Правильных ответов в этом наборе: ${sessionCorrect} из ${activeQuestions.length} (${sessionPct}%).`;
+      } else {
+        examSummaryEl.classList.add('hidden');
+      }
+    }
+
+    // Обработка выбора варианта ответа
+    function handleSelectAnswer(origOptionIdx) {
+      if (activeQuestions.length === 0) return;
+      const q = activeQuestions[state.currentIndex];
+
+      // В режиме мгновенной проверки запрещаем менять уже данный ответ на этом вопросе (чтобы честно фиксировать ошибки),
+      // но можно переответить после сброса прогресса. В режиме экзамена можно менять ответ до сдачи.
+      if (state.instantFeedback && state.answers[q.id] !== undefined) {
+        return;
+      }
+      if (!state.instantFeedback && state.examSubmitted) {
+        return;
+      }
+
+      state.answers[q.id] = origOptionIdx;
+
+      if (origOptionIdx !== q.a) {
+        if (!state.mistakes.includes(q.id)) {
+          state.mistakes.push(q.id);
+        }
+      } else {
+        // Если пользователь исправил ошибку при повторном прохождении — убираем из списка ошибок
+        state.mistakes = state.mistakes.filter(id => id !== q.id);
+      }
+
+      saveState();
+    // Отрисовка базы всех вопросов с поиском и подсветкой правильного ответа
+    function renderBrowseList() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const courseFilter = document.getElementById('browse-course-filter').value;
+      const listEl = document.getElementById('browse-list');
+      listEl.innerHTML = '';
+
+      const filtered = QUESTIONS.filter(q => {
+        if (courseFilter === 'coursera' && !q.coursera) return false;
+        if (['1', '2', '3'].includes(courseFilter) && String(q.c) !== courseFilter) return false;
+        if (!query) return true;
+        if (String(q.id) === query || `#${q.id}` === query) return true;
+        const inQuestion = q.q.toLowerCase().includes(query);
+        const inOptions = q.o.some(opt => opt.toLowerCase().includes(query));
+        return inQuestion || inOptions;
+      });
+
+      document.getElementById('browse-count').textContent = `Найдено вопросов: ${filtered.length} из ${QUESTIONS.length}`;
+
+      filtered.forEach(q => {
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm';
+
+        const optionsHtml = q.o.map((opt, idx) => {
+          const isCorrect = idx === q.a;
+          return `
+            <div class="px-3 py-2 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 ${
+              isCorrect
+                ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/40 font-medium'
+                : 'text-slate-600 dark:text-slate-400'
+            }">
+              <span class="font-bold shrink-0">${LETTERS[idx]})</span>
+              <span>${opt}</span>
+            </div>
+          `;
+        }).join('');
+
+        const courseraTag = q.coursera
+          ? '<span class="ml-1.5 px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[11px] font-semibold">Coursera</span>'
+          : '';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center flex-wrap">
+              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">#${q.id} • Course ${q.c}</span>
+              ${courseraTag}
+            </div>
+            <button data-jump-id="${q.id}" class="jump-btn text-xs font-medium text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition touch-manipulation py-1">
+              В тренажер →
+            </button>
+          </div>
+          <p class="text-sm sm:text-base font-semibold mb-3">${q.q}</p>
+          <div class="flex flex-col gap-1.5">${optionsHtml}</div>
+        `;
+
+        listEl.appendChild(card);
+      });
+
+      document.querySelectorAll('.jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = Number(btn.dataset.jumpId);
+          state.mode = 'all';
+          state.shuffleQ = false;
+          document.getElementById('opt-shuffle-q').checked = false;
+          saveState();
+          switchView('quiz');
+          rebuildSession(targetId);
+        });
+      });
+    }
+
+    function switchView(view) {
+      const quizView = document.getElementById('quiz-view');
+      const browseView = document.getElementById('browse-view');
+      const mobileBar = document.getElementById('mobile-bottom-bar');
+      if (view === 'browse') {
+        quizView.classList.add('hidden');
+        mobileBar.classList.add('hidden');
+        browseView.classList.remove('hidden');
+        renderBrowseList();
+      } else {
+        browseView.classList.add('hidden');
+        quizView.classList.remove('hidden');
+        mobileBar.classList.remove('hidden');
+      }
+    }
+
+    // Инициализация событий
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // Синхронизация чекбоксов с сохраненным состоянием
+      document.getElementById('opt-shuffle-q').checked = state.shuffleQ;
+      document.getElementById('opt-shuffle-a').checked = state.shuffleA;
+      document.getElementById('opt-instant').checked = state.instantFeedback;
+
+      // Переключение темы
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // Вкладки курсов и фильтров
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          state.examSubmitted = false;
+          saveState();
+          rebuildSession();
+        });
+      });
+
+      document.getElementById('btn-back-all').addEventListener('click', () => {
+        state.mode = 'all';
+        saveState();
+        rebuildSession();
+      });
+
+      // Чекбоксы настроек
+      document.getElementById('opt-shuffle-q').addEventListener('change', (e) => {
+        state.shuffleQ = e.target.checked;
+        saveState();
+        rebuildSession();
+      });
+
+      document.getElementById('opt-shuffle-a').addEventListener('change', (e) => {
+        state.shuffleA = e.target.checked;
+        const currId = activeQuestions[state.currentIndex]?.id ?? null;
+        saveState();
+        rebuildSession(currId);
+      });
+      // Кнопки Назад / Далее / Завершить экзамен (десктоп + мобильная панель)
+      function goPrev() {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderQuestion();
+          renderNavigator();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function goNext() {
+        if (activeQuestions.length === 0) return;
+        if (state.currentIndex < activeQuestions.length - 1) {
+          state.currentIndex++;
+        } else {
+          state.currentIndex = 0;
+        }
+        renderQuestion();
+        renderNavigator();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function finishExam() {
+        state.examSubmitted = true;
+        saveState();
+        renderAll();
+      }
+
+      document.getElementById('btn-prev').addEventListener('click', goPrev);
+      document.getElementById('btn-prev-mobile').addEventListener('click', goPrev);
+      document.getElementById('btn-next').addEventListener('click', goNext);
+      document.getElementById('btn-next-mobile').addEventListener('click', goNext);
+      document.getElementById('btn-finish-exam').addEventListener('click', finishExam);
+      document.getElementById('btn-finish-exam-mobile').addEventListener('click', finishExam);
+
+      // Мобильная шторка навигатора вопросов
+      const mobileGridModal = document.getElementById('mobile-grid-modal');
+      document.getElementById('btn-open-grid-mobile').addEventListener('click', () => {
+        mobileGridModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-grid-mobile').addEventListener('click', () => {
+        mobileGridModal.classList.add('hidden');
+      });
+      mobileGridModal.addEventListener('click', (e) => {
+        if (e.target === mobileGridModal) {
+          mobileGridModal.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btn-review-exam').addEventListener('click', () => {
+        state.currentIndex = 0;
+        renderQuestion();
+        renderNavigator();
+      });
+
+      // Модалка сброса прогресса
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state.answers = {};
+        state.mistakes = [];
+        state.examSubmitted = false;
+        resetModal.classList.add('hidden');
+        saveState();
+        rebuildSession();
+      });
+
+      // Переключение между тренажером и обзором базы
+      document.getElementById('btn-browse-mode').addEventListener('click', () => switchView('browse'));
+      document.getElementById('btn-back-quiz').addEventListener('click', () => switchView('quiz'));
+      document.getElementById('search-input').addEventListener('input', renderBrowseList);
+      document.getElementById('browse-course-filter').addEventListener('change', renderBrowseList);
+
+      // Горячие клавиши (1-4, A-D, Enter, стрелки)
+      document.addEventListener('keydown', (e) => {
+        if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+          return;
+        }
+        if (!document.getElementById('browse-view').classList.contains('hidden')) {
+          return;
+        }
+        if (activeQuestions.length === 0) return;
+
+        const key = e.key.toUpperCase();
+        const keyMap = { '1': 0, 'A': 0, '2': 1, 'B': 1, '3': 2, 'C': 2, '4': 3, 'D': 3 };
+
+        if (key in keyMap) {
+          e.preventDefault();
+          const q = activeQuestions[state.currentIndex];
+          const order = optionOrders[q.id] || [0, 1, 2, 3];
+          const origIdx = order[keyMap[key]];
+          if (origIdx !== undefined) {
+            handleSelectAnswer(origIdx);
+          }
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          document.getElementById('btn-next').click();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          document.getElementById('btn-prev').click();
+        }
+      });
+
+      // Запуск первой сессии
+      rebuildSession();
+    });
+  </script>
+</body>
+</html>
