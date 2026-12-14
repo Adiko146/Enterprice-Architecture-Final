@@ -851,6 +851,17 @@
       }
 
       saveState();
+      updateStats();
+      renderQuestion();
+      renderNavigator();
+    }
+
+    function renderAll() {
+      updateStats();
+      renderNavigator();
+      renderQuestion();
+    }
+
     // Отрисовка базы всех вопросов с поиском и подсветкой правильного ответа
     function renderBrowseList() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
@@ -981,6 +992,29 @@
         saveState();
         rebuildSession(currId);
       });
+
+      document.getElementById('opt-instant').addEventListener('change', (e) => {
+        state.instantFeedback = e.target.checked;
+        state.examSubmitted = false;
+        saveState();
+        renderAll();
+      });
+
+      // Закладка текущего вопроса
+      document.getElementById('btn-bookmark').addEventListener('click', () => {
+        if (activeQuestions.length === 0) return;
+        const qId = activeQuestions[state.currentIndex].id;
+        if (state.bookmarks.includes(qId)) {
+          state.bookmarks = state.bookmarks.filter(id => id !== qId);
+        } else {
+          state.bookmarks.push(qId);
+        }
+        saveState();
+        updateStats();
+        renderQuestion();
+        renderNavigator();
+      });
+
       // Кнопки Назад / Далее / Завершить экзамен (десктоп + мобильная панель)
       function goPrev() {
         if (state.currentIndex > 0) {
