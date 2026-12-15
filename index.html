@@ -36,14 +36,6 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(148, 163, 184, 0.55);
     }
-    /* Скрытие полосы прокрутки для горизонтальных фильтров на мобильных */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white overflow-x-hidden">
@@ -64,7 +56,7 @@
       <!-- Живая статистика сессии -->
       <div class="flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm shrink-0">
         <div class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center gap-1.5">
-          <span class="text-slate-500 dark:text-slate-400 hidden xs:inline">Счёт:</span>
+          <span class="text-slate-500 dark:text-slate-400 hidden sm:inline">Счёт:</span>
           <span id="stat-score" class="font-bold text-emerald-600 dark:text-emerald-400">0</span>
           <span class="text-slate-400">/</span>
           <span id="stat-answered" class="font-semibold">0</span>
@@ -85,16 +77,15 @@
     </div>
   </header>
 
-  <!-- Панель фильтров и настроек режима -->
+  <!-- Панель фильтров и настроек режима (все элементы видны целиком с переносом строк) -->
   <section class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
-      <!-- Выбор раздела / фильтра с горизонтальной прокруткой на телефонах -->
-      <div id="mode-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5 -mx-3 px-3 sm:mx-0 sm:px-0">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col gap-2.5">
+      <!-- Выбор раздела / фильтра -->
+      <div id="mode-tabs" class="flex flex-wrap items-center gap-1.5">
         <button data-mode="all" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Все (167)</button>
         <button data-mode="c1" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Course 1 (1–51)</button>
         <button data-mode="c2" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Course 2 (52–107)</button>
         <button data-mode="c3" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Course 3 (108–163)</button>
-        <button data-mode="coursera" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition shrink-0 touch-manipulation">Coursera (4)</button>
         <button data-mode="mistakes" class="mode-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shrink-0 touch-manipulation">
           <span>Ошибки</span>
           <span id="badge-mistakes" class="px-1.5 py-0.5 text-[11px] rounded-full bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold">0</span>
@@ -105,21 +96,23 @@
         </button>
       </div>
 
-      <!-- Переключатели поведения с горизонтальной прокруткой на узких экранах -->
-      <div class="flex items-center gap-2 text-xs overflow-x-auto no-scrollbar whitespace-nowrap -mx-3 px-3 sm:mx-0 sm:px-0">
-        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition shrink-0 touch-manipulation">
-          <input id="opt-shuffle-q" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
-          <span>Перемешать вопросы</span>
-        </label>
-        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition shrink-0 touch-manipulation">
-          <input id="opt-shuffle-a" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
-          <span>Перемешать варианты</span>
-        </label>
-        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition shrink-0 touch-manipulation">
-          <input id="opt-instant" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
-          <span>Сразу ответ</span>
-        </label>
-        <button id="btn-reset" class="px-2.5 py-1.5 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 font-medium transition shrink-0 touch-manipulation">
+      <!-- Переключатели поведения и кнопка сброса -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-slate-100 dark:border-slate-800/80">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition shrink-0 touch-manipulation">
+            <input id="opt-shuffle-q" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
+            <span>Перемешать вопросы</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition shrink-0 touch-manipulation">
+            <input id="opt-shuffle-a" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
+            <span>Перемешать варианты</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition shrink-0 touch-manipulation">
+            <input id="opt-instant" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+            <span>Сразу ответ</span>
+          </label>
+        </div>
+        <button id="btn-reset" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/70 font-medium transition shrink-0 touch-manipulation">
           Сброс
         </button>
       </div>
@@ -160,9 +153,6 @@
           <div class="flex items-center gap-2 flex-wrap">
             <span id="q-number-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
               #1
-            </span>
-            <span id="q-coursera-badge" class="hidden px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-semibold">
-              Coursera Quiz
             </span>
             <span id="q-status-pill" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold"></span>
           </div>
@@ -282,7 +272,6 @@
           <option value="1">Course 1 (1–51)</option>
           <option value="2">Course 2 (52–107)</option>
           <option value="3">Course 3 (108–163)</option>
-          <option value="coursera">Coursera (4)</option>
         </select>
         <button id="btn-back-quiz" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition whitespace-nowrap touch-manipulation">
           ← В тренажер
@@ -294,7 +283,7 @@
     <div id="browse-list" class="flex flex-col gap-3"></div>
   </section>
 
-  <!-- Модальное окно подтверждения сброса (вместо confirm/alert) -->
+  <!-- Модальное окно подтверждения сброса -->
   <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl">
       <h3 class="text-base font-bold mb-2">Сбросить весь прогресс?</h3>
@@ -307,14 +296,12 @@
   </div>
 
   <script>
-    // Названия курсов по диапазонам вопросов
     const COURSES = {
       1: "Course 1: Foundations of Enterprise Architecture & Business Alignment",
       2: "Course 2: Architectural Patterns and Data Management in Modern Systems",
       3: "Course 3: Building Scalable Enterprise Application with .NET Apps"
     };
 
-    // Полная база из 167 вопросов (163 из итогового банка + 4 из проверочных тестов Coursera)
     const QUESTIONS = [
       { id: 1, c: 1, q: "Which term describes the growing cost of changing an information system caused by shortcuts and poor design decisions taken earlier?", o: ["Load balancing", "Technical debt", "Data normalization", "Feature creep"], a: 1 },
       { id: 2, c: 1, q: "Which of the following is a typical symptom of a poorly structured information system?", o: ["Strong coupling between applications, so that any change has unpredictable side effects", "A high percentage of code covered by automated tests", "A clear separation of responsibilities between modules", "Fully documented and versioned API contracts"], a: 0 },
@@ -479,40 +466,41 @@
       { id: 161, c: 3, q: "Automated regression tests in a CI/CD pipeline help to:", o: ["Detect quickly that a modification has broken existing behavior", "Make deployments impossible", "Remove the need for code reviews completely", "Hide bugs from users"], a: 0 },
       { id: 162, c: 3, q: "Blue-green deployment consists of:", o: ["Deleting the old version before testing the new one", "Running the new version alongside the old one and switching traffic once it is validated", "Deploying only on weekends", "Painting the user interface blue and green"], a: 1 },
       { id: 163, c: 3, q: "Feature flags (feature toggles) allow:", o: ["Encrypting configuration files", "Translating the application into other languages", "Enabling or disabling functionality at runtime without redeploying the code", "Removing all old features automatically"], a: 2 },
-      // 4 дополнительных вопроса из тестов Coursera (87.5%)
-      { id: 164, c: 2, coursera: true, q: "What is required for two sides to share information according to the content?", o: ["A shared password", "A central database", "Write authorizations and an external identifier", "A mutual agreement on data formats"], a: 2 },
-      { id: 165, c: 2, coursera: true, q: "What is a major drawback of externalizing business rules in a BRMS according to the content?", o: ["It can significantly slow down rule execution", "It makes the rules more difficult to understand", "It reduces the ability to share rules across applications", "It increases the cost of implementation"], a: 0 },
-      { id: 166, c: 2, coursera: true, q: "What is the primary purpose of a middle office in business process integration?", o: ["To interrupt a process for human review and approval before continuing", "To replace all manual tasks with machine learning algorithms", "To automate all business decisions without human involvement", "To route messages based on predefined business rules"], a: 0 },
-      { id: 167, c: 3, coursera: true, q: "What principle should be prioritized when modifying data content during the life cycle of an application to ensure smooth operation with older versions?", o: ["Data compression", "Backward compatibility", "Data encryption", "Forward compatibility"], a: 3 }
+      { id: 164, c: 2, q: "What is required for two sides to share information according to the content?", o: ["A shared password", "A central database", "Write authorizations and an external identifier", "A mutual agreement on data formats"], a: 2 },
+      { id: 165, c: 2, q: "What is a major drawback of externalizing business rules in a BRMS according to the content?", o: ["It can significantly slow down rule execution", "It makes the rules more difficult to understand", "It reduces the ability to share rules across applications", "It increases the cost of implementation"], a: 0 },
+      { id: 166, c: 2, q: "What is the primary purpose of a middle office in business process integration?", o: ["To interrupt a process for human review and approval before continuing", "To replace all manual tasks with machine learning algorithms", "To automate all business decisions without human involvement", "To route messages based on predefined business rules"], a: 0 },
+      { id: 167, c: 3, q: "What principle should be prioritized when modifying data content during the life cycle of an application to ensure smooth operation with older versions?", o: ["Data compression", "Backward compatibility", "Data encryption", "Forward compatibility"], a: 3 }
     ];
 
     const STORAGE_KEY = 'ea_dotnet_quiz_state_v2';
     const LETTERS = ['A', 'B', 'C', 'D'];
 
-    // Состояние приложения
     let state = {
-      mode: 'all',          // 'all' | 'c1' | 'c2' | 'c3' | 'coursera' | 'mistakes' | 'bookmarks'
+      mode: 'all',
       shuffleQ: false,
       shuffleA: false,
       instantFeedback: true,
       examSubmitted: false,
-      answers: {},          // { [questionId]: originalOptionIndex }
-      mistakes: [],         // [questionId, ...]
-      bookmarks: [],        // [questionId, ...]
+      answers: {},
+      mistakes: [],
+      bookmarks: [],
       currentIndex: 0
     };
 
-    // Активный список вопросов в текущей сессии и карта перемешанных вариантов
     let activeQuestions = [];
-    let optionOrders = {}; // { [questionId]: [0, 1, 2, 3] }
+    let optionOrders = {};
 
-    // Загрузка сохраненного состояния из localStorage
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          state = { ...state, ...parsed };
+          const validModes = ['all', 'c1', 'c2', 'c3', 'mistakes', 'bookmarks'];
+          state = {
+            ...state,
+            ...parsed,
+            mode: validModes.includes(parsed.mode) ? parsed.mode : 'all'
+          };
         }
       } catch (e) {
         console.warn('Не удалось прочитать localStorage:', e);
@@ -536,7 +524,6 @@
       }
     }
 
-    // Алгоритм Фишера-Йетса для перемешивания массивов
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -546,14 +533,12 @@
       return copy;
     }
 
-    // Построение списка вопросов для выбранного фильтра
     function rebuildSession(keepQuestionId = null) {
       let filtered = [];
       if (state.mode === 'all') filtered = [...QUESTIONS];
       else if (state.mode === 'c1') filtered = QUESTIONS.filter(q => q.c === 1);
       else if (state.mode === 'c2') filtered = QUESTIONS.filter(q => q.c === 2);
       else if (state.mode === 'c3') filtered = QUESTIONS.filter(q => q.c === 3);
-      else if (state.mode === 'coursera') filtered = QUESTIONS.filter(q => q.coursera === true);
       else if (state.mode === 'mistakes') filtered = QUESTIONS.filter(q => state.mistakes.includes(q.id));
       else if (state.mode === 'bookmarks') filtered = QUESTIONS.filter(q => state.bookmarks.includes(q.id));
 
@@ -563,7 +548,6 @@
 
       activeQuestions = filtered;
 
-      // Формируем порядок вариантов ответов для каждого вопроса
       optionOrders = {};
       QUESTIONS.forEach(q => {
         optionOrders[q.id] = state.shuffleA ? shuffleArray([0, 1, 2, 3]) : [0, 1, 2, 3];
@@ -579,7 +563,6 @@
       renderAll();
     }
 
-    // Обновление статистики и счетчиков на бейджах
     function updateStats() {
       const answeredIds = Object.keys(state.answers).map(Number);
       let correctCount = 0;
@@ -597,7 +580,6 @@
       document.getElementById('badge-mistakes').textContent = state.mistakes.length;
       document.getElementById('badge-bookmarks').textContent = state.bookmarks.length;
 
-      // Подсветка активной вкладки фильтра
       document.querySelectorAll('.mode-btn').forEach(btn => {
         const isActive = btn.dataset.mode === state.mode;
         if (isActive) {
@@ -608,7 +590,6 @@
       });
     }
 
-    // Отрисовка сетки навигации по вопросам (десктоп + мобильная шторка)
     function renderNavigator() {
       const targets = [
         { el: document.getElementById('navigator-grid'), isMobile: false },
@@ -646,7 +627,6 @@
           btn.textContent = q.id;
           btn.title = `Вопрос #${q.id}`;
 
-          // Индикатор закладки в углу
           if (state.bookmarks.includes(q.id)) {
             const dot = document.createElement('span');
             dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 absolute top-0.5 right-0.5';
@@ -667,7 +647,6 @@
       });
     }
 
-    // Отрисовка карточки текущего вопроса
     function renderQuestion() {
       const emptyEl = document.getElementById('empty-state');
       const cardEl = document.getElementById('question-card');
@@ -696,24 +675,15 @@
       const hasAnswer = userAns !== undefined;
       const reveal = state.instantFeedback || state.examSubmitted;
 
-      // Прогресс
       document.getElementById('course-label').textContent = COURSES[q.c];
       document.getElementById('progress-text').textContent = `Вопрос ${state.currentIndex + 1} из ${activeQuestions.length}`;
       document.getElementById('mobile-grid-label').textContent = `${state.currentIndex + 1} / ${activeQuestions.length}`;
       const pct = Math.round(((state.currentIndex + 1) / activeQuestions.length) * 100);
       document.getElementById('progress-bar').style.width = `${pct}%`;
 
-      // Заголовок и номер
       document.getElementById('q-number-badge').textContent = `Вопрос #${q.id}`;
-      const courseraBadge = document.getElementById('q-coursera-badge');
-      if (q.coursera) {
-        courseraBadge.classList.remove('hidden');
-      } else {
-        courseraBadge.classList.add('hidden');
-      }
       document.getElementById('q-text').textContent = q.q;
 
-      // Статус ответа
       const statusPill = document.getElementById('q-status-pill');
       if (hasAnswer && reveal) {
         statusPill.classList.remove('hidden');
@@ -732,7 +702,6 @@
         statusPill.classList.add('hidden');
       }
 
-      // Кнопка избранного
       const isBookmarked = state.bookmarks.includes(q.id);
       const bmBtn = document.getElementById('btn-bookmark');
       const bmIcon = document.getElementById('bookmark-icon');
@@ -747,7 +716,6 @@
         bmText.textContent = 'В избранное';
       }
 
-      // Варианты ответов (с крупным тап-таргетом под мобильные)
       const container = document.getElementById('options-container');
       container.innerHTML = '';
       const order = optionOrders[q.id] || [0, 1, 2, 3];
@@ -790,7 +758,6 @@
         container.appendChild(btn);
       });
 
-      // Кнопки навигации (десктоп + мобильная нижняя панель)
       const isFirst = state.currentIndex === 0;
       const isLast = state.currentIndex === activeQuestions.length - 1;
 
@@ -800,7 +767,6 @@
       document.getElementById('btn-next').textContent = isLast ? 'В начало ↺' : 'Следующий →';
       document.getElementById('btn-next-mobile').textContent = isLast ? 'В начало ↺' : 'Далее →';
 
-      // Кнопка завершения экзамена (если выключена мгновенная проверка)
       const finishBtn = document.getElementById('btn-finish-exam');
       const finishBtnMobile = document.getElementById('btn-finish-exam-mobile');
       if (!state.instantFeedback && !state.examSubmitted) {
@@ -825,13 +791,10 @@
       }
     }
 
-    // Обработка выбора варианта ответа
     function handleSelectAnswer(origOptionIdx) {
       if (activeQuestions.length === 0) return;
       const q = activeQuestions[state.currentIndex];
 
-      // В режиме мгновенной проверки запрещаем менять уже данный ответ на этом вопросе (чтобы честно фиксировать ошибки),
-      // но можно переответить после сброса прогресса. В режиме экзамена можно менять ответ до сдачи.
       if (state.instantFeedback && state.answers[q.id] !== undefined) {
         return;
       }
@@ -846,7 +809,6 @@
           state.mistakes.push(q.id);
         }
       } else {
-        // Если пользователь исправил ошибку при повторном прохождении — убираем из списка ошибок
         state.mistakes = state.mistakes.filter(id => id !== q.id);
       }
 
@@ -862,7 +824,6 @@
       renderQuestion();
     }
 
-    // Отрисовка базы всех вопросов с поиском и подсветкой правильного ответа
     function renderBrowseList() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const courseFilter = document.getElementById('browse-course-filter').value;
@@ -870,7 +831,6 @@
       listEl.innerHTML = '';
 
       const filtered = QUESTIONS.filter(q => {
-        if (courseFilter === 'coursera' && !q.coursera) return false;
         if (['1', '2', '3'].includes(courseFilter) && String(q.c) !== courseFilter) return false;
         if (!query) return true;
         if (String(q.id) === query || `#${q.id}` === query) return true;
@@ -899,15 +859,10 @@
           `;
         }).join('');
 
-        const courseraTag = q.coursera
-          ? '<span class="ml-1.5 px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[11px] font-semibold">Coursera</span>'
-          : '';
-
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2 mb-2">
             <div class="flex items-center flex-wrap">
               <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">#${q.id} • Course ${q.c}</span>
-              ${courseraTag}
             </div>
             <button data-jump-id="${q.id}" class="jump-btn text-xs font-medium text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition touch-manipulation py-1">
               В тренажер →
@@ -949,21 +904,17 @@
       }
     }
 
-    // Инициализация событий
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
 
-      // Синхронизация чекбоксов с сохраненным состоянием
       document.getElementById('opt-shuffle-q').checked = state.shuffleQ;
       document.getElementById('opt-shuffle-a').checked = state.shuffleA;
       document.getElementById('opt-instant').checked = state.instantFeedback;
 
-      // Переключение темы
       document.getElementById('btn-theme').addEventListener('click', () => {
         document.documentElement.classList.toggle('dark');
       });
 
-      // Вкладки курсов и фильтров
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.mode = btn.dataset.mode;
@@ -979,7 +930,6 @@
         rebuildSession();
       });
 
-      // Чекбоксы настроек
       document.getElementById('opt-shuffle-q').addEventListener('change', (e) => {
         state.shuffleQ = e.target.checked;
         saveState();
@@ -1000,7 +950,6 @@
         renderAll();
       });
 
-      // Закладка текущего вопроса
       document.getElementById('btn-bookmark').addEventListener('click', () => {
         if (activeQuestions.length === 0) return;
         const qId = activeQuestions[state.currentIndex].id;
@@ -1015,7 +964,6 @@
         renderNavigator();
       });
 
-      // Кнопки Назад / Далее / Завершить экзамен (десктоп + мобильная панель)
       function goPrev() {
         if (state.currentIndex > 0) {
           state.currentIndex--;
@@ -1050,7 +998,6 @@
       document.getElementById('btn-finish-exam').addEventListener('click', finishExam);
       document.getElementById('btn-finish-exam-mobile').addEventListener('click', finishExam);
 
-      // Мобильная шторка навигатора вопросов
       const mobileGridModal = document.getElementById('mobile-grid-modal');
       document.getElementById('btn-open-grid-mobile').addEventListener('click', () => {
         mobileGridModal.classList.remove('hidden');
@@ -1070,7 +1017,6 @@
         renderNavigator();
       });
 
-      // Модалка сброса прогресса
       const resetModal = document.getElementById('reset-modal');
       document.getElementById('btn-reset').addEventListener('click', () => {
         resetModal.classList.remove('hidden');
@@ -1087,13 +1033,11 @@
         rebuildSession();
       });
 
-      // Переключение между тренажером и обзором базы
       document.getElementById('btn-browse-mode').addEventListener('click', () => switchView('browse'));
       document.getElementById('btn-back-quiz').addEventListener('click', () => switchView('quiz'));
       document.getElementById('search-input').addEventListener('input', renderBrowseList);
       document.getElementById('browse-course-filter').addEventListener('change', renderBrowseList);
 
-      // Горячие клавиши (1-4, A-D, Enter, стрелки)
       document.addEventListener('keydown', (e) => {
         if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
           return;
@@ -1123,7 +1067,6 @@
         }
       });
 
-      // Запуск первой сессии
       rebuildSession();
     });
   </script>
